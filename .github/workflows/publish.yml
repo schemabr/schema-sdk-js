@@ -1,6 +1,6 @@
 name: publish
 
-# A v* tag publishes that version to npm as "apizen", with provenance (the repository is
+# A v* tag publishes that version to npm as "schemabr", with provenance (the repository is
 # public). Trusted publishing (OIDC): npm trusts this workflow of this repository, so no token
 # is stored anywhere.
 on:

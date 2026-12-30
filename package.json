@@ -1,7 +1,7 @@
 {
-  "name": "apizen",
-  "version": "0.1.2",
-  "description": "SDK oficial das APIs da Apizen: CNPJ (Receita Federal) e CEP (com código IBGE e coordenadas).",
+  "name": "schemabr",
+  "version": "0.2.0",
+  "description": "SDK oficial das APIs da Schema: CNPJ (Receita Federal) e CEP (com código IBGE e coordenadas).",
   "keywords": [
     "cnpj",
     "cep",
@@ -11,10 +11,10 @@
     "api",
     "cnpj alfanumerico"
   ],
-  "homepage": "https://apizen.com.br/docs/sdks",
+  "homepage": "https://schema.com.br/docs/sdks",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/apizenco/apizen-sdk-js.git"
+    "url": "git+https://github.com/schemabr/schema-sdk-js.git"
   },
   "license": "MIT",
   "type": "module",

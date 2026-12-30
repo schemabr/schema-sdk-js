@@ -1,4 +1,4 @@
-# apizen-sdk-js
+# schema-sdk-js
 
 ## Commits and comments
 

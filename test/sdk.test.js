@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { Apizen, ApizenError, cleanCnpj, isValidCnpj, maskCnpj } from "../dist/index.js";
+import { Schema, SchemaError, cleanCnpj, isValidCnpj, maskCnpj } from "../dist/index.js";
 
 test("check digits, numeric and alphanumeric", () => {
   assert.equal(isValidCnpj("33.000.167/0001-01"), true);
@@ -18,18 +18,18 @@ const fake = (status, body) => async (url, init) => {
 };
 
 test("cnpj: the record, the key in the header", async () => {
-  const apizen = new Apizen({ cnpjKey: "sk_cnpj_x", fetch: fake(200, { cnpj: "33000167000101" }) });
-  const r = await apizen.cnpj("33.000.167/0001-01");
+  const schema = new Schema({ cnpjKey: "sk_cnpj_x", fetch: fake(200, { cnpj: "33000167000101" }) });
+  const r = await schema.cnpj("33.000.167/0001-01");
   assert.equal(r.cnpj, "33000167000101");
-  assert.equal(fake.last.url, "https://cnpj.apizen.com.br/v1/cnpj/33000167000101");
+  assert.equal(fake.last.url, "https://cnpj.schema.com.br/v1/cnpj/33000167000101");
   assert.equal(fake.last.init.headers.Authorization, "Bearer sk_cnpj_x");
 });
 
 test("404 is null; 401 throws", async () => {
-  assert.equal(await new Apizen({ cepKey: "k", fetch: fake(404, { error: "cep not found" }) }).cep("01001-000"), null);
+  assert.equal(await new Schema({ cepKey: "k", fetch: fake(404, { error: "cep not found" }) }).cep("01001-000"), null);
   await assert.rejects(
-    new Apizen({ cnpjKey: "k", fetch: fake(401, { error: "invalid or revoked key" }) }).cnpjNome("33000167000101"),
-    (e) => e instanceof ApizenError && e.status === 401,
+    new Schema({ cnpjKey: "k", fetch: fake(401, { error: "invalid or revoked key" }) }).cnpjNome("33000167000101"),
+    (e) => e instanceof SchemaError && e.status === 401,
   );
-  await assert.rejects(new Apizen().cep("01001000"), ApizenError);
+  await assert.rejects(new Schema().cep("01001000"), SchemaError);
 });
