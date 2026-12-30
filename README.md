@@ -10,8 +10,7 @@ npm install schemabr
 import { Schema, isValidCnpj } from "schemabr";
 
 const schema = new Schema({
-  cnpjKey: process.env.CNPJ_API_KEY,
-  cepKey: process.env.CEPS_API_KEY,
+  key: process.env.SCHEMA_API_KEY,
 });
 
 isValidCnpj("12.ABC.345/01DE-35"); // true: só os dígitos verificadores, sem rede

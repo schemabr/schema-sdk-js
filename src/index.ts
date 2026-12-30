@@ -4,10 +4,8 @@ export * from "./cnpj.js";
 export type * from "./types.js";
 
 export interface SchemaOptions {
-  /** The CNPJ API's key (sk_cnpj_…). */
-  cnpjKey?: string;
-  /** The CEP API's key (sk_ceps_…). */
-  cepKey?: string;
+  /** Your secret key (sk_…): the same one for every API. */
+  key?: string;
   /** Another fetch (tests, a proxy). */
   fetch?: typeof fetch;
   /** Milliseconds before a call gives up (default 15 000). */
@@ -16,7 +14,8 @@ export interface SchemaOptions {
   baseUrls?: { cnpj?: string; cep?: string };
 }
 
-/** An answer other than 200 or 404: 400 (bad input), 401 (the key), 5xx. */
+/** An answer other than 200 or 404: 400 (bad input), 401 (the key),
+ * 403 (the key can't use this API), 429 (out of credits or too fast), 5xx. */
 export class SchemaError extends Error {
   constructor(
     readonly status: number,
@@ -30,7 +29,7 @@ export class SchemaError extends Error {
 /**
  * The Schema APIs. Secret keys: use this on a server, never in a browser.
  *
- *   const schema = new Schema({ cnpjKey: process.env.CNPJ_API_KEY });
+ *   const schema = new Schema({ key: process.env.SCHEMA_API_KEY });
  *   const empresa = await schema.cnpj("33.000.167/0001-01"); // null when there is none
  */
 export class Schema {
@@ -60,10 +59,8 @@ export class Schema {
   }
 
   private async get<T>(api: "cnpj" | "cep", path: string): Promise<T | null> {
-    const key = api === "cnpj" ? this.opts.cnpjKey : this.opts.cepKey;
-    if (!key) {
-      throw new SchemaError(401, `Schema: set ${api === "cnpj" ? "cnpjKey" : "cepKey"}`);
-    }
+    const { key } = this.opts;
+    if (!key) throw new SchemaError(401, "Schema: set key");
     const base =
       (api === "cnpj" ? this.opts.baseUrls?.cnpj : this.opts.baseUrls?.cep) ??
       (api === "cnpj" ? "https://cnpj.schema.com.br" : "https://ceps.schema.com.br");

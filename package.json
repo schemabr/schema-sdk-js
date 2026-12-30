@@ -1,6 +1,6 @@
 {
   "name": "schemabr",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "SDK oficial das APIs da Schema: CNPJ (Receita Federal) e CEP (com código IBGE e coordenadas).",
   "keywords": [
     "cnpj",

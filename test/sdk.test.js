@@ -18,17 +18,17 @@ const fake = (status, body) => async (url, init) => {
 };
 
 test("cnpj: the record, the key in the header", async () => {
-  const schema = new Schema({ cnpjKey: "sk_cnpj_x", fetch: fake(200, { cnpj: "33000167000101" }) });
+  const schema = new Schema({ key: "sk_x", fetch: fake(200, { cnpj: "33000167000101" }) });
   const r = await schema.cnpj("33.000.167/0001-01");
   assert.equal(r.cnpj, "33000167000101");
   assert.equal(fake.last.url, "https://cnpj.schema.com.br/v1/cnpj/33000167000101");
-  assert.equal(fake.last.init.headers.Authorization, "Bearer sk_cnpj_x");
+  assert.equal(fake.last.init.headers.Authorization, "Bearer sk_x");
 });
 
 test("404 is null; 401 throws", async () => {
-  assert.equal(await new Schema({ cepKey: "k", fetch: fake(404, { error: "cep not found" }) }).cep("01001-000"), null);
+  assert.equal(await new Schema({ key: "k", fetch: fake(404, { error: "cep not found" }) }).cep("01001-000"), null);
   await assert.rejects(
-    new Schema({ cnpjKey: "k", fetch: fake(401, { error: "invalid or revoked key" }) }).cnpjNome("33000167000101"),
+    new Schema({ key: "k", fetch: fake(401, { error: "invalid or revoked key" }) }).cnpjNome("33000167000101"),
     (e) => e instanceof SchemaError && e.status === 401,
   );
   await assert.rejects(new Schema().cep("01001000"), SchemaError);
