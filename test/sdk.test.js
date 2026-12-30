@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { Schema, SchemaError, cleanCnpj, isValidCnpj, maskCnpj } from "../dist/index.js";
+import { CEP, CNPJ, SchemaError, cleanCnpj, isValidCnpj, maskCnpj } from "../dist/index.js";
 
 test("check digits, numeric and alphanumeric", () => {
   assert.equal(isValidCnpj("33.000.167/0001-01"), true);
@@ -18,18 +18,26 @@ const fake = (status, body) => async (url, init) => {
 };
 
 test("cnpj: the record, the key in the header", async () => {
-  const schema = new Schema({ key: "sk_x", fetch: fake(200, { cnpj: "33000167000101" }) });
-  const r = await schema.cnpj("33.000.167/0001-01");
-  assert.equal(r.cnpj, "33000167000101");
+  const cnpj = new CNPJ({ key: "sk_x", fetch: fake(200, { cnpj: "33000167000101" }) });
+  assert.equal((await cnpj.get("33.000.167/0001-01")).cnpj, "33000167000101");
   assert.equal(fake.last.url, "https://cnpj.schema.com.br/v1/cnpj/33000167000101");
   assert.equal(fake.last.init.headers.Authorization, "Bearer sk_x");
+  await cnpj.nome("12.abc.345/01de-35");
+  assert.equal(fake.last.url, "https://cnpj.schema.com.br/v1/cnpj/12ABC34501DE35/nome");
 });
 
-test("404 is null; 401 throws", async () => {
-  assert.equal(await new Schema({ key: "k", fetch: fake(404, { error: "cep not found" }) }).cep("01001-000"), null);
+test("cep: its own address and key", async () => {
+  const cep = new CEP({ key: "sk_y", fetch: fake(200, { cep: "01001000" }) });
+  assert.equal((await cep.get("01001-000")).cep, "01001000");
+  assert.equal(fake.last.url, "https://ceps.schema.com.br/v1/cep/01001000");
+  assert.equal(fake.last.init.headers.Authorization, "Bearer sk_y");
+});
+
+test("404 is null; the others throw", async () => {
+  assert.equal(await new CEP({ key: "k", fetch: fake(404, { error: "cep not found" }) }).get("01001-000"), null);
   await assert.rejects(
-    new Schema({ key: "k", fetch: fake(401, { error: "invalid or revoked key" }) }).cnpjNome("33000167000101"),
-    (e) => e instanceof SchemaError && e.status === 401,
+    new CNPJ({ key: "k", fetch: fake(403, { error: "this key can't use this API" }) }).nome("33000167000101"),
+    (e) => e instanceof SchemaError && e.status === 403,
   );
-  await assert.rejects(new Schema().cep("01001000"), SchemaError);
+  await assert.rejects(new CEP().get("01001000"), SchemaError);
 });

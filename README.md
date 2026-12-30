@@ -7,27 +7,28 @@ npm install schemabr
 ```
 
 ```ts
-import { Schema, isValidCnpj } from "schemabr";
+import { CNPJ, CEP, isValidCnpj } from "schemabr";
 
-const schema = new Schema({
-  key: process.env.SCHEMA_API_KEY,
-});
+const cnpj = new CNPJ({ key: process.env.SCHEMA_API_KEY });
+const cep = new CEP({ key: process.env.SCHEMA_API_KEY });
 
-isValidCnpj("12.ABC.345/01DE-35"); // true: só os dígitos verificadores, sem rede
-
-const empresa = await schema.cnpj("33.000.167/0001-01"); // null quando o CNPJ não existe
+const empresa = await cnpj.get("33.000.167/0001-01"); // null quando o CNPJ não existe
 console.log(empresa?.razao_social, empresa?.ativa);
 
-const nome = await schema.cnpjNome("33000167000101"); // só os nomes, mais leve
+const nome = await cnpj.nome("33000167000101"); // só os nomes, mais leve
 
-const cep = await schema.cep("01001-000");
-console.log(cep?.municipio.codigo_ibge, cep?.localizacao);
+const endereco = await cep.get("01001-000");
+console.log(endereco?.municipio.codigo_ibge, endereco?.localizacao);
+
+isValidCnpj("12.ABC.345/01DE-35"); // true: só os dígitos verificadores, sem rede
 ```
+
+Cada API é uma classe: importe só as que usar. A mesma chave pode valer para todas, ou cada uma ter a sua.
 
 As chaves são secretas: use o SDK no servidor, nunca no navegador. Crie as suas grátis em [schema.com.br/entrar](https://schema.com.br/entrar).
 
-- `cnpj(cnpj)`, `cnpjNome(cnpj)`, `cep(cep)`: o recurso, ou `null` quando não existe (404).
-- Outros erros (chave inválida, formato errado) lançam `SchemaError`, com `status`.
+- `CNPJ`: `get(cnpj)` e `nome(cnpj)`. `CEP`: `get(cep)`. Devolvem o recurso, ou `null` quando não existe (404).
+- Outros erros (chave inválida ou sem acesso à API, créditos esgotados, formato errado) lançam `SchemaError`, com `status`.
 - `isValidCnpj`, `cleanCnpj`, `maskCnpj`: CNPJ numérico e alfanumérico, sem rede.
 
 Documentação: [schema.com.br/docs](https://schema.com.br/docs/inicio).
